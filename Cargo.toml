@@ -1,0 +1,8 @@
+[package]
+name = "statistics"
+version = "0.1.0"
+authors = ["Paulo Cesar <pauloc062@gmail.com>"]
+
+[dependencies.mysql]
+version = "*"
+features = ["ssl"]
