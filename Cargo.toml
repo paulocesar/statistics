@@ -3,6 +3,9 @@ name = "statistics"
 version = "0.1.0"
 authors = ["Paulo Cesar <pauloc062@gmail.com>"]
 
+[dependencies]
+chrono = "0.3"
+
 [dependencies.mysql]
 version = "*"
 features = ["ssl"]
