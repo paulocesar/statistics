@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use time::Timespec;
 
 use mysql;
 use chrono::{DateTime, TimeZone, NaiveDateTime, UTC};
@@ -67,7 +68,7 @@ impl Database {
     pub fn get_events (&self, tournament_id: u32) -> Vec<Event> {
         let query = format!("
             SELECT
-                id,
+                events.id AS id,
                 periodId AS period_id,
                 tournamentId AS tournament_id,
                 teamHomeId AS team_home_id,
@@ -80,6 +81,7 @@ impl Database {
             INNER JOIN periods ON periods.tournamentId = tournaments.id
             INNER JOIN events ON events.periodId = periods.id
             WHERE tournaments.id = {}
+            ORDER BY occurredOn
         ", tournament_id);
 
         let mut events = Vec::new();
@@ -90,12 +92,8 @@ impl Database {
                 occurred_on, winner, point_home, point_away
             ) = mysql::from_row(row.unwrap());
 
-            let t: String = occurred_on;
-
-            let formated_date = NaiveDateTime::parse_from_str(
-                &t,
-                "%Y-%m-%d %H:%M:%S"
-            ).unwrap();
+            let ts: Timespec = occurred_on;
+            let formated_date = NaiveDateTime::from_timestamp(ts.sec, ts.nsec as u32);
 
             events.push(Event {
                 id: id, period_id: period_id, tournament_id: tournament_id,

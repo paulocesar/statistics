@@ -5,6 +5,7 @@ authors = ["Paulo Cesar <pauloc062@gmail.com>"]
 
 [dependencies]
 chrono = "0.3"
+time = "0.1.36"
 
 [dependencies.mysql]
 version = "*"
