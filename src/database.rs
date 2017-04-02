@@ -1,5 +1,10 @@
-use mysql;
 use std::collections::HashMap;
+
+use mysql;
+use chrono::{DateTime, TimeZone, NaiveDateTime, UTC};
+
+use models::tournament::Tournament;
+use models::event::Event;
 
 pub struct Database {
     pool: mysql::Pool
@@ -19,20 +24,87 @@ impl Database {
         Database { pool: mysql::Pool::new(opts).unwrap() }
     }
 
-    pub fn get_dictionary(&self, table: &str, field_value: &str) -> HashMap<u32, String> {
+    fn run(&self, query: &str) -> mysql::QueryResult<'static> {
+        (&self).pool.prep_exec(query, ()).unwrap()
+    }
+
+    pub fn get_tournament(&self, sport: &str, country: &str, tournament: &str) -> Tournament {
+        let query = format!("
+            SELECT id, sport, country, name
+            FROM tournaments
+            WHERE
+                sport = '{}' AND
+                country = '{}' AND
+                name = '{}'
+        ", sport, country, tournament);
+
+        let result = (&self).run(&query).next().unwrap();
+        let (id, sport, country, name) = mysql::from_row(result.unwrap());
+
+        Tournament{ id: id, sport: sport, country: country, name: name }
+    }
+
+    pub fn get_teams_dictionary(&self, tournament_id: u32) -> HashMap<u32, String> {
+        let query = format!("
+            SELECT DISTINCT teams.id, teams.name
+            FROM tournaments
+            INNER JOIN periods ON periods.tournamentId = tournaments.id
+            INNER JOIN events ON events.periodId = periods.id
+            INNER JOIN teams ON events.teamHomeId = teams.id OR events.teamAwayId = teams.id
+            WHERE tournaments.id = {}
+        ", tournament_id);
+
         let mut m: HashMap<u32, String> = HashMap::new();
 
-        &self.pool.prep_exec(
-            "SELECT id, ".to_string() + &field_value.to_string() +
-            " as value FROM " + &table,
-            ()
-        ).map(|result| {
-            result.map(|x| x.unwrap()).map(|row| {
-                let (id, value) = mysql::from_row(row);
-                m.insert(id, value);
-            });
-        });
+        for row in (&self).run(&query) {
+            let (id, value) = mysql::from_row(row.unwrap());
+            m.insert(id, value);
+        }
 
         m
+    }
+
+    pub fn get_events (&self, tournament_id: u32) -> Vec<Event> {
+        let query = format!("
+            SELECT
+                id,
+                periodId AS period_id,
+                tournamentId AS tournament_id,
+                teamHomeId AS team_home_id,
+                teamAwayId AS team_away_id,
+                occurredOn AS occuted_on,
+                winner AS winner,
+                pointHome AS point_home,
+                pointAway AS point_away
+            FROM tournaments
+            INNER JOIN periods ON periods.tournamentId = tournaments.id
+            INNER JOIN events ON events.periodId = periods.id
+            WHERE tournaments.id = {}
+        ", tournament_id);
+
+        let mut events = Vec::new();
+
+        for row in (&self).run(&query) {
+            let (
+                id, period_id, tournament_id, team_home_id, team_away_id,
+                occurred_on, winner, point_home, point_away
+            ) = mysql::from_row(row.unwrap());
+
+            let t: String = occurred_on;
+
+            let formated_date = NaiveDateTime::parse_from_str(
+                &t,
+                "%Y-%m-%d %H:%M:%S"
+            ).unwrap();
+
+            events.push(Event {
+                id: id, period_id: period_id, tournament_id: tournament_id,
+                team_home_id: team_home_id, team_away_id: team_away_id,
+                winner: winner, point_home: point_home, point_away: point_away,
+                occurred_on: DateTime::<UTC>::from_utc(formated_date ,UTC)
+            });
+        }
+
+        return events;
     }
 }

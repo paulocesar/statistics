@@ -1,21 +1,21 @@
 extern crate chrono;
 extern crate mysql;
 
-use std::collections::HashMap;
-
 mod database;
+
+mod models {
+    pub mod tournament;
+    pub mod event;
+}
+
 use database::Database;
 
-mod events;
-use events::Events;
-
 fn main() {
-    let db = Database::new();
-    let events: events::Events = Events {
-        events: vec!(),
-        team_by_id: db.get_dictionary("teams", "name"),
-        tournament_by_id: db.get_dictionary("tournaments", "name")
-    };
+    let db: Database = Database::new();
+    let t = db.get_tournament("soccer", "england", "premier league");
+    let teams_by_id = db.get_teams_dictionary(t.id);
 
-    println!("Hello, 4bess!");
+    for (id, team) in &teams_by_id {
+        println!("{}: {}", id, team);
+    }
 }
