@@ -1,6 +1,8 @@
 use chrono::prelude::*;
 use std::collections::HashMap;
 
+//let pool = mysql::Pool::new();
+
 pub struct Event {
     id: u32,
     period_id: u32,
@@ -16,6 +18,6 @@ pub struct Event {
 
 pub struct Events {
     pub events: Vec<Event>,
-    pub team_id_by_name: HashMap<String, u32>,
-    pub tournament_id_by_name: HashMap<String, u32>
+    pub team_by_id: HashMap<u32, String>,
+    pub tournament_by_id: HashMap<u32, String>
 }
