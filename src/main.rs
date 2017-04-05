@@ -31,10 +31,6 @@ fn main() {
     };
 
     let teams_by_id = db.get_teams_dictionary(t.id);
-    for (id, team) in &teams_by_id {
-        println!("{}: {}", id, team);
-    }
-
     let events = db.get_events(t.id);
     for event in &events {
         println!(
