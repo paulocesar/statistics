@@ -1,5 +1,4 @@
 use chrono::prelude::*;
-use std::collections::HashMap;
 
 pub struct Event {
     pub id: u32,

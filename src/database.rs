@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use time::Timespec;
 
 use mysql;
-use chrono::{DateTime, TimeZone, NaiveDateTime, UTC};
+use chrono::{DateTime, NaiveDateTime, UTC};
 
 use models::tournament::Tournament;
 use models::event::Event;
@@ -14,11 +14,10 @@ pub struct Database {
 impl Database {
     pub fn new() -> Database {
         let mut builder = mysql::OptsBuilder::new();
-        builder.ip_or_hostname(Some("localhost"))
-            .db_name(Some("karas"))
-            .socket(Some("/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock"))
-            .user(Some("root"))
-            .pass(Some("nonotion"));
+        builder.ip_or_hostname(Some("159.203.141.108"))
+            .db_name(Some("karas_dev"))
+            .user(Some("karas"))
+            .pass(Some("e0d2e112b300de436c6d00a42a5d86900d470964"));
 
         let opts = mysql::Opts::from(builder);
 
