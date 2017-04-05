@@ -29,7 +29,7 @@ impl Database {
         (&self).pool.prep_exec(query, ()).unwrap()
     }
 
-    pub fn get_tournament(&self, sport: &str, country: &str, tournament: &str) -> Tournament {
+    pub fn get_tournament(&self, sport: &str, country: &str, tournament: &str) -> Option<Tournament> {
         let query = format!("
             SELECT id, sport, country, name
             FROM tournaments
@@ -39,10 +39,13 @@ impl Database {
                 name = '{}'
         ", sport, country, tournament);
 
-        let result = (&self).run(&query).next().unwrap();
-        let (id, sport, country, name) = mysql::from_row(result.unwrap());
+        let result = match (&self).run(&query).next() {
+            Some(x) => x,
+            None => return None
+        };
 
-        Tournament{ id: id, sport: sport, country: country, name: name }
+        let (id, sport, country, name) = mysql::from_row(result.unwrap());
+        Some(Tournament{ id: id, sport: sport, country: country, name: name })
     }
 
     pub fn get_teams_dictionary(&self, tournament_id: u32) -> HashMap<u32, String> {

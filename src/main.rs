@@ -9,11 +9,20 @@ mod models {
     pub mod event;
 }
 
+use std::env;
 use database::Database;
 
 fn main() {
+    for argument in env::args() {
+        println!("{}", argument);
+    }
+
     let db: Database = Database::new();
-    let t = db.get_tournament("soccer", "england", "premier league");
+    let t = match db.get_tournament("soccer", "england", "premier league") {
+        Some(t) => t,
+        None => panic!("Cannot find tournament")
+    };
+
     let teams_by_id = db.get_teams_dictionary(t.id);
     let events = db.get_events(t.id);
 
