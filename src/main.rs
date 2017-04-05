@@ -10,6 +10,11 @@ mod models {
 }
 
 use std::env;
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::thread;
+
+use models::event::Event;
 use database::Database;
 
 fn get_argument (pos: usize, err: String) -> String {
@@ -20,9 +25,9 @@ fn get_argument (pos: usize, err: String) -> String {
 }
 
 fn main() {
-    let sport = get_argument(1, "please define a sport".to_string());
-    let country = get_argument(2, "please define a country".to_string());
-    let tournament = get_argument(3, "please define a tournament".to_string());
+    let sport: String = get_argument(1, "please define a sport".to_string());
+    let country: String = get_argument(2, "please define a country".to_string());
+    let tournament: String = get_argument(3, "please define a tournament".to_string());
 
     let db: Database = Database::new();
     let t = match db.get_tournament(&sport, &country, &tournament) {
@@ -30,16 +35,36 @@ fn main() {
         None => panic!("Cannot find tournament")
     };
 
-    let teams_by_id = db.get_teams_dictionary(t.id);
-    let events = db.get_events(t.id);
-    for event in &events {
-        println!(
-            "{} - {} {} X {} {}",
-            &event.occurred_on,
-            teams_by_id.get(&event.team_home_id).unwrap(),
-            &event.point_home,
-            &event.point_away,
-            teams_by_id.get(&event.team_away_id).unwrap()
-        );
+    let teams_by_id: Arc<HashMap<u32, String>> = Arc::new(db.get_teams_dictionary(t.id));
+    let events: Arc<Vec<Event>> = Arc::new(db.get_events(t.id));
+
+    let mut threads = Vec::new();
+    for _ in 0..3 {
+        let events_copy = events.clone();
+        let teams_by_id_copy = teams_by_id.clone();
+        let t = thread::spawn(move || {
+            println!("run");
+            for event in events_copy.iter() {
+                println!(
+                    "{} - {} {} X {} {}",
+                    &event.occurred_on,
+                    teams_by_id_copy.get(&event.team_home_id).unwrap(),
+                    &event.point_home,
+                    &event.point_away,
+                    teams_by_id_copy.get(&event.team_away_id).unwrap()
+                );
+            }
+
+            "done"
+        });
+
+        threads.push(t);
+    }
+
+    for t in threads {
+        match t.join() {
+            Ok(x) => println!("{}", x),
+            Err(_) => panic!("bad thread")
+        };
     }
 }
