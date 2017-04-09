@@ -16,5 +16,8 @@ pub struct Event {
     pub occurred_on: DateTime<UTC>,
     pub winner: i32,
     pub point_home: i32,
-    pub point_away: i32
+    pub point_away: i32,
+    pub odd_home: f32,
+    pub odd_draw: f32,
+    pub odd_away: f32
 }

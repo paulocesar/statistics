@@ -94,10 +94,14 @@ impl Database {
                 occurredOn AS occuted_on,
                 winner AS winner,
                 pointHome AS point_home,
-                pointAway AS point_away
+                pointAway AS point_away,
+                COALESCE(oddHome, 0) AS odd_home,
+                COALESCE(oddDraw, 0) AS odd_draw,
+                COALESCE(oddAway, 0) AS odd_away
             FROM tournaments
             INNER JOIN periods ON periods.tournamentId = tournaments.id
             INNER JOIN events ON events.periodId = periods.id
+            LEFT JOIN matchOdds ON matchOdds.eventId = events.id
             WHERE tournaments.id = {}
             ORDER BY occurredOn
         ", tournament_id);
@@ -107,7 +111,8 @@ impl Database {
         for row in (&self).run(&query) {
             let (
                 id, period_id, tournament_id, team_home_id, team_away_id,
-                occurred_on, winner, point_home, point_away
+                occurred_on, winner, point_home, point_away,
+                odd_home, odd_draw, odd_away
             ) = mysql::from_row(row.unwrap());
 
             let ts: Timespec = occurred_on;
@@ -117,7 +122,8 @@ impl Database {
                 id: id, period_id: period_id, tournament_id: tournament_id,
                 team_home_id: team_home_id, team_away_id: team_away_id,
                 winner: winner, point_home: point_home, point_away: point_away,
-                occurred_on: DateTime::<UTC>::from_utc(formated_date ,UTC)
+                occurred_on: DateTime::<UTC>::from_utc(formated_date ,UTC),
+                odd_home: odd_home, odd_draw: odd_draw, odd_away: odd_away
             });
         }
 

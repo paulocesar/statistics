@@ -45,13 +45,16 @@ fn main() {
             println!("run");
             for event in events_copy.iter() {
                 println!(
-                    "{} - {} {} {} X {} {}",
+                    "{} - {} {} {} X {} {} - {} {} {}",
                     &event.occurred_on,
                     periods_by_id_copy.get(&event.period_id).unwrap(),
                     teams_by_id_copy.get(&event.team_home_id).unwrap(),
                     &event.point_home,
                     &event.point_away,
-                    teams_by_id_copy.get(&event.team_away_id).unwrap()
+                    teams_by_id_copy.get(&event.team_away_id).unwrap(),
+                    &event.odd_home,
+                    &event.odd_draw,
+                    &event.odd_away
                 );
             }
 
