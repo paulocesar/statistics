@@ -3,18 +3,14 @@ extern crate time;
 extern crate mysql;
 
 mod database;
-
-mod models {
-    pub mod tournament;
-    pub mod event;
-}
+mod models;
 
 use std::env;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::thread;
 
-use models::event::Event;
+use models::Event;
 use database::Database;
 
 fn get_argument (pos: usize, err: String) -> String {
@@ -36,18 +32,22 @@ fn main() {
     };
 
     let teams_by_id: Arc<HashMap<u32, String>> = Arc::new(db.get_teams_dictionary(t.id));
+    let periods_by_id: Arc<HashMap<u32, String>> = Arc::new(db.get_periods_dictionary(t.id));
     let events: Arc<Vec<Event>> = Arc::new(db.get_events(t.id));
 
     let mut threads = Vec::new();
     for _ in 0..3 {
         let events_copy = events.clone();
         let teams_by_id_copy = teams_by_id.clone();
+        let periods_by_id_copy = periods_by_id.clone();
+
         let t = thread::spawn(move || {
             println!("run");
             for event in events_copy.iter() {
                 println!(
-                    "{} - {} {} X {} {}",
+                    "{} - {} {} {} X {} {}",
                     &event.occurred_on,
+                    periods_by_id_copy.get(&event.period_id).unwrap(),
                     teams_by_id_copy.get(&event.team_home_id).unwrap(),
                     &event.point_home,
                     &event.point_away,

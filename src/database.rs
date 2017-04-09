@@ -4,12 +4,10 @@ use time::Timespec;
 use mysql;
 use chrono::{DateTime, NaiveDateTime, UTC};
 
-use models::tournament::Tournament;
-use models::event::Event;
+use models::Tournament;
+use models::Event;
 
-pub struct Database {
-    pool: mysql::Pool
-}
+pub struct Database { pool: mysql::Pool }
 
 impl Database {
     pub fn new() -> Database {
@@ -60,8 +58,26 @@ impl Database {
         let mut m: HashMap<u32, String> = HashMap::new();
 
         for row in (&self).run(&query) {
-            let (id, value) = mysql::from_row(row.unwrap());
-            m.insert(id, value);
+            let (id, name) = mysql::from_row(row.unwrap());
+            m.insert(id, name);
+        }
+
+        m
+    }
+
+    pub fn get_periods_dictionary(&self, tournament_id: u32) -> HashMap<u32, String> {
+        let query = format!("
+            SELECT DISTINCT periods.id, periods.period
+            FROM tournaments
+            INNER JOIN periods ON periods.tournamentId = tournaments.id
+            WHERE tournaments.id = {}
+        ", tournament_id);
+
+        let mut m: HashMap<u32, String> = HashMap::new();
+
+        for row in (&self).run(&query) {
+            let (id, period) = mysql::from_row(row.unwrap());
+            m.insert(id, period);
         }
 
         m
