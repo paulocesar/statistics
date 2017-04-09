@@ -95,13 +95,14 @@ impl Database {
                 winner AS winner,
                 pointHome AS point_home,
                 pointAway AS point_away,
-                COALESCE(oddHome, 0) AS odd_home,
-                COALESCE(oddDraw, 0) AS odd_draw,
-                COALESCE(oddAway, 0) AS odd_away
+                COALESCE(oddHome, 1) AS odd_home,
+                COALESCE(oddDraw, 1) AS odd_draw,
+                COALESCE(oddAway, 1) AS odd_away
             FROM tournaments
             INNER JOIN periods ON periods.tournamentId = tournaments.id
             INNER JOIN events ON events.periodId = periods.id
             LEFT JOIN matchOdds ON matchOdds.eventId = events.id
+                AND matchOdds.bookmaker = 'oddsPortal'
             WHERE tournaments.id = {}
             ORDER BY occurredOn
         ", tournament_id);
