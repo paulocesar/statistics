@@ -12,10 +12,10 @@ pub struct Database { pool: mysql::Pool }
 impl Database {
     pub fn new() -> Database {
         let mut builder = mysql::OptsBuilder::new();
-        builder.ip_or_hostname(Some("159.203.141.108"))
+        builder.ip_or_hostname(Some("localhost"))
             .db_name(Some("karas_dev"))
             .user(Some("karas"))
-            .pass(Some("e0d2e112b300de436c6d00a42a5d86900d470964"));
+            .pass(Some("none"));
 
         let opts = mysql::Opts::from(builder);
 
